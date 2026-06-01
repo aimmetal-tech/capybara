@@ -2,7 +2,7 @@ package main
 
 import (
 	"context"
-	"log"
+	"fmt"
 )
 
 func main() {
@@ -11,5 +11,5 @@ func main() {
 	messages := createMessagesFromTemplate()
 	chatModel := createOpenAIChatModel(ctx)
 	result := generate(ctx, chatModel, messages)
-	log.Print(result)
+	fmt.Println(result.Content)
 }
