@@ -1,4 +1,4 @@
-package main
+package model
 
 import (
 	"context"
@@ -10,7 +10,7 @@ import (
 	"github.com/joho/godotenv"
 )
 
-func createOpenAIChatModel(ctx context.Context) model.ToolCallingChatModel {
+func CreateOpenAIChatModel(ctx context.Context) model.ToolCallingChatModel {
 	if err := godotenv.Load(); err != nil {
 		log.Fatalf("Load .env file failed, err=%v", err)
 	}

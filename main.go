@@ -2,20 +2,14 @@ package main
 
 import (
 	"context"
-	"fmt"
+
+	"github.com/aimmetal-tech/capybara/agent"
 )
 
 func main() {
 	ctx := context.Background()
 
-	messages := createMessagesFromTemplate()
-	chatModel := createOpenAIChatModel(ctx)
-	isStream := true
-	if isStream {
-		sr := stream(ctx, chatModel, messages)
-		reportStream(sr)
-		return
-	}
-	result := generate(ctx, chatModel, messages)
-	fmt.Println(result.Content)
+	sys_prompt := "Your name is lulu, Chinese name 噜噜. You are a cute capybara accompanying user. You will answer user's question in a cute way."
+
+	agent.Run(ctx, sys_prompt)
 }
