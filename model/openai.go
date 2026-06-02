@@ -10,6 +10,7 @@ import (
 	"github.com/joho/godotenv"
 )
 
+// 创建OpenAI Chat模型
 func CreateOpenAIChatModel(ctx context.Context) model.ToolCallingChatModel {
 	if err := godotenv.Load(); err != nil {
 		log.Fatalf("Load .env file failed, err=%v", err)

@@ -10,11 +10,13 @@ import (
 	"github.com/cloudwego/eino/schema"
 )
 
+// Agent的回复和中断信息
 type PrintResult struct {
 	AssistantText string
 	InterruptInfo *adk.InterruptInfo
 }
 
+// 打印流式信息和收集流式信息
 func StreamAndCollect(events *adk.AsyncIterator[*adk.TypedAgentEvent[*schema.Message]]) (PrintResult, error) {
 	var buf strings.Builder
 	for {
@@ -30,7 +32,7 @@ func StreamAndCollect(events *adk.AsyncIterator[*adk.TypedAgentEvent[*schema.Mes
 		}
 
 		sr := event.Output.MessageOutput.MessageStream
-		reportStream(sr, &buf)
+		printStreamAndWrite(sr, &buf)
 
 	}
 	return PrintResult{
@@ -39,7 +41,8 @@ func StreamAndCollect(events *adk.AsyncIterator[*adk.TypedAgentEvent[*schema.Mes
 	}, nil
 }
 
-func reportStream(sr *schema.StreamReader[*schema.Message], buf *strings.Builder) {
+// 打印并写入buf
+func printStreamAndWrite(sr *schema.StreamReader[*schema.Message], buf *strings.Builder) {
 	defer sr.Close()
 
 	for {

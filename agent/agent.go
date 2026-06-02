@@ -8,6 +8,7 @@ import (
 	"github.com/cloudwego/eino/adk"
 )
 
+// CreateAgent 创建一个新的Agent
 func CreateAgent(ctx context.Context, instruction string) *adk.ChatModelAgent {
 	agent, err := adk.NewChatModelAgent(ctx, &adk.ChatModelAgentConfig{
 		Name:        "capybara",

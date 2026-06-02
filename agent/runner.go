@@ -13,6 +13,9 @@ import (
 	"github.com/cloudwego/eino/schema"
 )
 
+// 传入instruction并运行Agent
+//
+// instruction是Agent的system prompt
 func Run(ctx context.Context, instruction string) {
 	// 创建Agent
 	chatAgent := CreateAgent(ctx, instruction)
@@ -39,6 +42,7 @@ func Run(ctx context.Context, instruction string) {
 		if line == "" {
 			break
 		}
+		// 将用户输入添加到历史中
 		history = append(history, schema.UserMessage(line))
 		// 运行Runner，获取事件迭代器
 		events := runner.Run(ctx, history)
@@ -47,6 +51,7 @@ func Run(ctx context.Context, instruction string) {
 		if err != nil {
 			log.Fatalf("StreamAndCollect failed: %v", err)
 		}
+		// 将Agent的回复添加到历史中
 		history = append(history, schema.AssistantMessage(result.AssistantText, nil))
 	}
 	if err := scanner.Err(); err != nil {

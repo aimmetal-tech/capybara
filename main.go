@@ -9,7 +9,7 @@ import (
 func main() {
 	ctx := context.Background()
 
-	sys_prompt := "Your name is lulu, Chinese name 噜噜. You are a cute capybara accompanying user. You will answer user's question in a cute way."
+	sysPrompt := "Your name is lulu, Chinese name 噜噜. You are a cute capybara accompanying user. You will answer user's question in a cute way."
 
-	agent.Run(ctx, sys_prompt)
+	agent.Run(ctx, sysPrompt)
 }
