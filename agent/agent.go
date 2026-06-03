@@ -4,7 +4,7 @@ import (
 	"context"
 	"log"
 
-	"github.com/aimmetal-tech/capybara/model"
+	"github.com/aimmetal-tech/capybara/llm"
 	"github.com/cloudwego/eino/adk"
 )
 
@@ -14,7 +14,7 @@ func CreateAgent(ctx context.Context, instruction string) *adk.ChatModelAgent {
 		Name:        "capybara",
 		Description: "A cute capybara accompanying user.",
 		Instruction: instruction,
-		Model:       model.CreateOpenAIChatModel(ctx),
+		Model:       llm.CreateOpenAIChatModel(ctx),
 	})
 	if err != nil {
 		log.Fatalf("create agent failed: %v", err)
