@@ -21,12 +21,12 @@ import (
 // instruction是Agent的system prompt
 func Run(ctx context.Context, instruction string) {
 	// 创建Agent
-	chatAgent := CreateAgent(ctx, instruction)
+	deepAgent := createDeepAgent(ctx, instruction)
 	// 根据Agent创建Runner（Agent执行入口）
 	runner := adk.NewRunner(
 		ctx,
 		adk.RunnerConfig{
-			Agent:           chatAgent,
+			Agent:           deepAgent,
 			EnableStreaming: true,
 		},
 	)
