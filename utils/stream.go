@@ -16,6 +16,12 @@ type PrintResult struct {
 	InterruptInfo *adk.InterruptInfo
 }
 
+// 工具调用缓冲区
+type toolCallBuffer struct {
+	name string
+	args strings.Builder
+}
+
 // 打印流式信息和收集流式信息
 func StreamAndCollect(events *adk.AsyncIterator[*adk.TypedAgentEvent[*schema.Message]]) (PrintResult, error) {
 	var buf strings.Builder
@@ -42,9 +48,22 @@ func StreamAndCollect(events *adk.AsyncIterator[*adk.TypedAgentEvent[*schema.Mes
 
 		// 非流式事件
 		message := event.Output.MessageOutput.Message
-		if message.Content != "" {
-			fmt.Printf("[%s] %s\n", message.Role, message.Content)
-			buf.WriteString(message.Content)
+
+		switch {
+		case message.Role == schema.Tool:
+			fmt.Printf("[tool result] %s: %s", message.Name, message.Content)
+			fmt.Print("\n---\n")
+		case len(message.ToolCalls) > 0:
+			for index, toolCall := range message.ToolCalls {
+				fmt.Printf("[tool call %d] %s(%s)\n", index+1, toolCall.Function.Name, toolCall.Function.Arguments)
+			}
+			if message.Content != "" {
+				buf.WriteString(message.Content)
+			}
+		default:
+			if message.Content != "" {
+				buf.WriteString(message.Content)
+			}
 		}
 	}
 	return PrintResult{
@@ -59,18 +78,43 @@ func printStreamAndWrite(sr *schema.StreamReader[*schema.Message], buf *strings.
 	i := 0
 	// 记录上一个chunk是否有reasoning内容
 	prevHasReasoning := false
+	toolCalls := make(map[int]*toolCallBuffer)
+	// 打印工具调用信息
+	flushToolCalls := func() {
+		if len(toolCalls) == 0 {
+			return
+		}
+		fmt.Print("\n---\n")
+		for index, toolCall := range toolCalls {
+			fmt.Printf("[tool call %d] %s(%s)", index+1, toolCall.name, toolCall.args.String())
+		}
+	}
 
 	for {
 		message, err := sr.Recv()
 		if err == io.EOF {
+			flushToolCalls()
 			fmt.Print("\n")
 			return
 		}
 		if err != nil {
 			log.Fatalf("recv failed: %v", err)
 		}
+		// 将流式消息中的工具信息存入缓冲区，等待打印
+		if len(message.ToolCalls) > 0 {
+			for index, toolCall := range message.ToolCalls {
+				bufItem, ok := toolCalls[index]
+				if !ok {
+					bufItem = &toolCallBuffer{}
+					toolCalls[index] = bufItem
+				}
+				if toolCall.Function.Name != "" {
+					bufItem.name = toolCall.Function.Name
+				}
+				bufItem.args.WriteString(toolCall.Function.Arguments)
+			}
+		}
 
-		// 在开头打上标签[{role}]，如果是reasoning则打上标签[reasoning]，只打一次
 		if i == 0 {
 			fmt.Printf("[%s] ", message.Role)
 			if message.ReasoningContent != "" {
